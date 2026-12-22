@@ -28,7 +28,11 @@ jobs:
           git fetch --no-tags --quiet upstream main
           missing="$(git rev-list --count HEAD..upstream/main)"
           if [[ "$missing" -eq 0 ]]; then
-            echo "Upstream already included in the fork. No notification needed."
+            echo "Upstream already included in the fork. Closing stale notifications."
+            gh issue list --repo "${GITHUB_REPOSITORY}" --state open --label upstream-update --limit 100 --json number --jq '.[].number' |
+              while read -r number; do
+                gh issue close --repo "${GITHUB_REPOSITORY}" "$number" --reason completed --comment "Форк обновлён: изменения оригинала уже включены в main. Уведомление устарело, закрываю."
+              done
             exit 0
           fi
           source_sha="$(git rev-parse upstream/main)"
@@ -42,6 +46,7 @@ jobs:
             echo "This upstream SHA has already been reported."
             exit 0
           fi
+          earlier_issues="$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open --label upstream-update --limit 100 --json number --jq '.[].number')"
           gh label create upstream-update --repo "${GITHUB_REPOSITORY}" --color D4A017 --description "Изменения в исходном навыке требуют проверки" --force
           body="$(mktemp)"
           trap 'rm -f "$body"' EXIT
@@ -56,4 +61,12 @@ jobs:
 
           **Действие:** сверить изменения, сохранить собственные дополнения и правила приватности, после проверки обновить форк. Автоматического слияния чужих изменений нет. После обновления форка Mac сможет забрать новую версию автоматически.
           EOF
-          gh issue create --repo "${GITHUB_REPOSITORY}" --title "$title" --body-file "$body" --label upstream-update --assignee 9479797
+          created_url="$(gh issue create --repo "${GITHUB_REPOSITORY}" --title "$title" --body-file "$body" --label upstream-update --assignee 9479797)"
+          echo "$created_url"
+          new_number="${created_url##*/}"
+          if [[ -n "$earlier_issues" ]]; then
+            while read -r old_number; do
+              [[ -z "$old_number" ]] && continue
+              gh issue close --repo "${GITHUB_REPOSITORY}" "$old_number" --reason "not planned" --comment "Устарело: форк всё ещё отстаёт от оригинала, актуальное уведомление — #${new_number}."
+            done <<< "$earlier_issues"
+          fi
