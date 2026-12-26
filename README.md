@@ -1,6 +1,6 @@
 # ex-USSR Kinship Research
 
-![ex-USSR Kinship Research cover](docs/cover.jpg)
+[![Explore the family tree, sources, timeline and map in a sample report (MP4)](docs/report-demo.gif)](docs/report-demo.mp4?raw=true)
 
 Languages: [English](README.md) / [Русский](README.ru.md) / [Беларуская](README.be.md) / [Қазақша](README.kk.md) / [Українська](README.uk.md) / [Polski](README.pl.md) / [Deutsch](README.de.md) / [Română](README.ro.md) / [Eesti](README.et.md) / [Latviešu](README.lv.md) / [Lietuvių](README.lt.md) / [ქართული](README.ka.md) / [Հայերեն](README.hy.md) / [Azərbaycanca](README.az.md) / [Кыргызча](README.ky.md) / [Тоҷикӣ](README.tg.md) / [Türkmençe](README.tk.md) / [O‘zbekcha](README.uz.md) / [日本語](README.ja.md) / [Türkçe](README.tr.md)
 
@@ -56,6 +56,28 @@ git clone https://github.com/DenisSergeevitch/ex-ussr-kinship-research ~/.claude
 
 For a single project, put the folder in `.claude/skills/` inside the repository. Most scripts need only Python 3 and the standard library. The optional `scan_montage.py` helper needs Pillow; `build_pdf.py` needs a Chromium-based browser.
 
+### Pin or review a Git installation
+
+For a fresh install at a [release](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/releases) or full commit ID, choose a new destination. Replace the example tag with the revision you want.
+
+```bash
+dest="$HOME/.codex/skills/ex-ussr-kinship-research"
+git clone --no-checkout https://github.com/DenisSergeevitch/ex-ussr-kinship-research "$dest" &&
+  git -C "$dest" switch --detach v1.86.0 &&
+  git -C "$dest" rev-parse HEAD &&
+  grep '^  version:' "$dest/SKILL.md"
+```
+
+Compare the full ID with the intended commit. The version in `SKILL.md` identifies the release, but several commits may share it. For an existing Git install, run these commands inside its directory, replacing the example tag with your candidate.
+
+```bash
+git status --short
+git fetch origin --tags
+git diff HEAD v1.86.0 --
+```
+
+Fetching leaves installed files in place. Review instruction and script changes and preserve local edits. To accept the reviewed revision, run `git switch --detach` with its full commit ID and check the ID and version again. Keep using the installed copy if you decline. Review new scripts before choosing to run them.
+
 ## Use
 
 Describe the family question. The agent works from available information and continues while questions or access requests await a reply. For example:
@@ -76,7 +98,7 @@ python3 scripts/audit_evidence.py --case-dir ~/kinship-cases/my-case            
 `--force`. Git ignores common legacy case-folder names as an additional safeguard;
 check staged files before contributing, especially if moving an existing case.
 
-The agent prepares a complete HTML report, for example `my-case/report.html`, using `assets/report.template.html` or its existing tools. The default editorial layout puts a family tree in the header, with relationship evidence one click away, readable multilingual system-font fallbacks, and layouts for small screens and print. The tree follows the available evidence; missing relatives do not delay the report. Open it directly in a browser or share the HTML with its local images. Short answers may remain text or Markdown; an explicitly requested format takes precedence. A family-facing report does not imply PDF.
+The agent prepares a complete HTML report, for example `my-case/report.html`, using `assets/report.template.html` or its existing tools. The default report opens with an interactive family overview. Switch to a generation tree, filter a branch, or search for a person and follow their links to the evidence. When the data allows, explore a timeline and play through dated events on an offline map. The full written report follows the charts and remains readable without JavaScript and in print. The tree follows the available evidence; missing relatives do not delay the report. Open it directly in a browser or share the HTML with its local images. Short answers may remain text or Markdown; an explicitly requested format takes precedence. A family-facing report does not imply PDF.
 
 Only when you explicitly request PDF, the agent can export the same HTML:
 
@@ -86,7 +108,7 @@ python3 scripts/build_pdf.py --html ~/kinship-cases/my-case/report.html --out ~/
 
 This optional export needs Chrome, Chromium or Edge installed (or `CHROME_PATH`). With `--png-dir` it also renders pages to PNG for review if `pypdfium2` is available. HTML delivery needs no PDF renderer.
 
-For PDF export, use static HTML with local or embedded images. The exporter rejects active HTML and network image sources; source links remain clickable. A failed render preserves any existing output PDF.
+For PDF export, use local or embedded images. The exporter removes the unchanged viewer from the bundled template before validating the static report. It rejects other active HTML and network image sources; source links remain clickable. A failed render preserves any existing output PDF.
 
 `build_pdf.py` prints its messages in English. With a Russian locale (`LANG=ru_RU.UTF-8`, or the Windows display language) they are in Russian; `KINSHIP_LANG=en` or `KINSHIP_LANG=ru` overrides the locale. Translations are in `scripts/locales/<language>.json`, keyed by the English message.
 
@@ -135,6 +157,7 @@ references/
   field-lessons.md               practical lessons from a real case
   changelog.md                   release history
   research-coordination.md       resuming cases, coordinating parallel work, research overhead
+  timeline-gaps.md               expected records by person, gap statuses and next checks
   search-result-validation.md    saved searches, catalog-vs-book discrepancies, archival reference errors
   metric-books-scans.md          reading parish register scans: transcription, register search, coverage
   table-indexes.md               searching and grouping rows in local CSV/XLSX/JSON record tables
@@ -143,6 +166,7 @@ references/
   russia-records-access.md       Russian ЗАГС certificates, repression and rehabilitation files, burials
   saint-petersburg-leningrad.md  St Petersburg, Petrograd and Leningrad: 20th-century urban routes
   orenburg-chelyabinsk-verkhneuralsk.md  Chelyabinsk and Verkhneuralsk districts of Orenburg Governorate
+  kuban-black-sea-cossacks.md    Black Sea Cossack Host and the Kuban: lists, parishes and settlers from Ukraine
   regional-source-routes.md      historical Belarus and Ukraine, by jurisdiction and record type
   regional-routes-mari-pavlodar-uzbekistan.md  regional routes for Mari El, Pavlodar and Uzbekistan
   armenia-south-caucasus.md      Armenia and the South Caucasus: names, communities and archives
@@ -207,3 +231,5 @@ Source-search helpers use Python's standard library and the existing case regist
 Maintained by Denis Shiryaev ([@DenisSergeevitch](https://github.com/DenisSergeevitch)).
 
 Special thanks to [Viktor](https://tiulp.in/) for the conversations about using Claude for family-history research that helped inspire this skill.
+
+Thanks to [Roman Sytnyk](https://github.com/RomanSytnyk) for his contributions to genealogical research workflows, GEDCOM analysis, regional archive discovery, historical source verification, handwritten record search and automated testing.

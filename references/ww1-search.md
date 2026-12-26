@@ -4,6 +4,8 @@ Use for «Память героев Великой войны 1914–1918» (GWA
 
 ## Choose a query
 
+For enlisted casualties, the СВРТ surname index in `seed-sources.md` displays recent searches publicly. Use only terms safe to publish and follow the printed list and page. The contributor to [#547](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/547) found alphabetic sections for classes I and II on the СВРТ St George Cross page. Check other classes in award rolls and orders. For a known unit try the РГВИА inventory by formation and date. Compare the underlying records with GWAR before treating hits as independent.
+
 Start with distinguishing personal features. If the surname is distorted or the family circle needs checking, search a bounded historical locality within source rules. Volosts can share names and scribes made mistakes. Server-side filters cannot establish that every result belongs to the intended place.
 
 ```bash
@@ -96,6 +98,13 @@ Query-dependent `_score` and sort order do not create a new record version. A ca
 
 The public session starts at `GET /heroes/` (or `GET /documents/` for document catalogue search). Card search uses `POST /gt_data/?builder=Heroes` with the site's advanced-search fields, document catalogue search uses `POST /gt_data/?builder=Documents` against index `gwar_document` and entity `document`, and page scans use `builder=HeroesStranitsa` with `linkedPages`. These POST operations are read-only. Validate response structure and avoid guessing when the internal API changes.
 
-The Russian Trusted Root/Sub CA certificates in `scripts/ca/` are distributed at `nuc-cdp.digital.gov.ru/cdp/rootca_ssl_rsa2022.crt` and `subca_ssl_rsa2024.crt`. Only GWAR's HTTPS client uses them. System trust stays intact, TLS verification stays enabled and new certificates are not downloaded automatically. For chain failures, check certificate provenance and validity with normal tools. They cannot fix a connection that fails before TLS. See section 6 of `browser-and-captcha.md` for failure layers.
+Only the GWAR HTTPS client adds these Ministry of Digital Development and Communications certificates to its default trust store. The root provides a trust anchor where absent. The intermediate can complete a chain omitted by a server. `gwar.py` requires both local files at client creation even if the server supplies the intermediate. Both extend this client’s trust. They do not pin a particular server certificate or change system trust.
+
+| File in `scripts/ca/` | Ministry distribution file | Validity (UTC) | SHA-256 of DER |
+| --- | --- | --- | --- |
+| `russian_trusted_root_ca.pem` | `rootca_ssl_rsa2022.crt` | 2022-03-01 21:04:15 to 2032-02-27 21:04:15 | `d26d2d0231b7c39f92cc738512ba54103519e4405d68b5bd703e9788ca8ecf31` |
+| `russian_trusted_sub_ca.pem` | `subca_ssl_rsa2024.crt` | 2024-07-15 12:50:41 to 2029-07-19 12:50:41 | `2155785036c900dbb5f1bb2a1569c80c55595bd6bf94867a29bbddbc7d88a3f2` |
+
+Both matched the named files at `http://nuc-cdp.digital.gov.ru/cdp/` on 2026-12-26. HTTP alone cannot authenticate a replacement. Verify provenance and fingerprints independently before changing trust. The offline test checks the bundled files. The client never downloads replacements and keeps TLS and hostname checks enabled. For connection failures see §6 of `browser-and-captcha.md`.
 
 Search was adapted from `russian-archives/scripts/gwar.mjs` and ported to Python.

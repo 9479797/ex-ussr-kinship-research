@@ -53,6 +53,8 @@ An index locates an original. Inspect the image when available.
 
 Record when the entry was made and who supplied the information. A death entry can be primary for death date but secondary for birthplace. An autobiography may directly attest self-identification yet reflect motive and error.
 
+On a reissued certificate, preserve a dash in an official field separately from any pencil addition. Record the note’s position, hand and unknown authorship as appropriate. Cite the same scan for both observations. An unattributed note is a lead and cannot fill the official field or independently confirm the relationship.
+
 **Counts and birth order in family testimony.** Preserve exact words. Separate total children, birth order and completeness of recall. “Five in all” does not mean “the fifth child”; “I remember three” establishes neither total births nor survivors. Failure to remember someone alone cannot establish that they died earlier. Keep clarifications with the earlier account and revisit dependent conclusions without guessing away conflicts.
 
 ### 4. Directness
@@ -184,6 +186,8 @@ Compare competing parent–child links in the existing case notes using identify
 
 A birth, baptism, adoption or civil entry naming both is strong evidence. For corroboration seek an independent marriage, house register, census, military questionnaire, probate file, death or other family record.
 
+When a claim changes, reconcile it with the relevant `parent-of` row and both people’s report entries. Check the named parent, child and role against competing candidates. Link a verified match via `claim_ids` and review supporting and conflicting evidence before reassessing status. The audit follows these links without requiring duplicate artifact IDs and flags a declared group left without backing. It cannot infer an omitted link from a patronymic, a shared child ID or free text.
+
 ### Spouses
 
 A marriage entry is strong evidence. Supplement with children’s births, household lists, addresses and death entries. Cohabitation alone does not prove marriage.
@@ -207,6 +211,8 @@ Use only data supplied and authorized by the user. DNA matching is a distinct cl
 **Independence groups.** Apply “Independence” to each claim. Repeat exports of one test or the same match on another platform do not corroborate independently. Conversely, do not place all results of one tested person in a single group. Assess matches and segments by origin and inheritance path. Matches to a relative and descendants may derive from one inherited segment. Multiple matches alone confirm neither a shared segment nor a particular ancestor. Check whether a match’s tree repeats an existing document or another tree before treating it as independent. A label such as `DNA-P0001-M0001` groups copies of a particular observation. Explain related segments and grouping limits in `rationale` under the mixed-artifact rule.
 
 **Observation and inference.** Save available test/match IDs, service, date, known analysis version and reported metrics: total shared cM, longest segment, segment count and coordinates. Leave unknowns open. “The service reports this match and cM amount” can be `single-source` without establishing an exact kinship path. A path proposed from another’s tree remains hypothetical until substantiated. Apply “Claim statuses” to each claim and edge. DNA and document must support the specific tested relationship after examining independence and conflicts. A matching name or two source classes alone do not reach `corroborated`.
+
+**Shared matches.** In a private log use internal IDs and record whose list was checked, the visible range and any thresholds. Distinguish an observed match, an explicit negative for a particular comparison and an unchecked pair. If the same four people appear in two shared-match lists, all six pairs among those four may still be unchecked. Record pair comparisons and segment evidence separately. The overlap alone cannot identify a common ancestor.
 
 **Narrowing the common ancestor.** Compare relevant branches, places and periods of the match, recording tree gaps and provenance. Shared locality/surname are leads without establishing a line or the user’s place of origin. Tests of parents and established relatives can identify the inheritance side. Shared matches, geography or surname alone cannot assign a distant match to a parent’s side. Compare verified lines, parents’ tests and available segments ([FamilyTreeDNA explanation](https://blog.familytreedna.com/interpreting-family-finder-matches/)). A full sibling’s nonmatch alone neither establishes a side nor excludes distant kinship. Siblings inherit different segments ([Ancestry explanation](https://help.ancestry.com/hc/en-us/articles/53933347951507-Should-Other-Family-Members-Test-with-AncestryDNA)). Absence of a shared X segment alone also does not assign a side. An unsupported association between a match’s surname and a particular line remains `hypothesis`. Shared matches help select candidates. Compare segments and verify genealogies. Overlapping coordinates alone do not prove one inheritance path ([FamilyTreeDNA explanation](https://blog.familytreedna.com/family-finder-matrix-update/)). Y-DNA and mtDNA concern only direct paternal and maternal lines respectively. A shared haplogroup alone cannot identify a recent common ancestor.
 

@@ -292,6 +292,41 @@ class AuditCase(unittest.TestCase):
         self.assertTrue(any("R-0001: статус corroborated, но указано независимых групп: 1" in w
                             for w in result["warnings"]))
 
+    def test_relationship_type_lookalikes_are_reported(self):
+        """parent вместо parent-of молча выпадал из схем, а аудит ошибок не находил."""
+        kinds = {
+            "R-0001": ("parent", "parent-of"), "R-0002": ("Parent_Of", "parent-of"),
+            "R-0003": ("child-of", "parent-of"), "R-0004": ("wife-of", "spouse-of"),
+            "R-0005": ("", None),
+            "R-0006": ("parent-of", None), "R-0007": ("spouse-of", None), "R-0008": ("spouse", None),
+            "R-0009": ("sibling-of", None), "R-0010": ("associate-of", None),
+        }
+        for record_id, (kind, _) in kinds.items():
+            self.append("relationship-register.csv",
+                        RELATION.format(id=record_id, claims="", artifacts="", groups="", status="hypothesis"))
+            self.update_row("relationship-register.csv", record_id, relationship_type=kind)
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        found = {w.split(":")[0]: w for w in result["warnings"] if "relationship_type" in w}
+        self.assertEqual(set(found), {"R-0001", "R-0002", "R-0003", "R-0004", "R-0005"})
+        for record_id, (_, expected) in kinds.items():
+            if expected:
+                self.assertIn(f"возможно, нужен {expected}", found[record_id])
+        self.assertIn("не указан relationship_type", found["R-0005"])
+
+    def test_missing_relationship_type_column_is_not_reported_per_row(self):
+        self.append("relationship-register.csv",
+                    RELATION.format(id="R-0001", claims="", artifacts="", groups="", status="hypothesis"))
+        path = self.case / "relationship-register.csv"
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        fields = [name for name in rows[0] if name != "relationship_type"]
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+        self.assertFalse(any("relationship_type" in w for w in self.audit()["warnings"]))
+
     def test_strong_corroboration_needs_one_direct_original_record(self):
         self.two_artifacts()
         self.update_row("artifact-register.csv", "A-0001", originality="derivative", provenance_level="documented")
@@ -386,6 +421,27 @@ class AuditCase(unittest.TestCase):
         result = self.audit()
         self.assertFalse(any(e.startswith("R-0001") for e in result["errors"]))
         self.assertTrue(any("R-0002: independence_group G9" in e for e in result["errors"]))
+
+    def test_parent_claim_only_backs_the_linked_relationship(self):
+        self.append("person-register.csv", PERSON.format(id="P-0003"))
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims="C-0001"))
+        self.append("claims-register.csv",
+                    "C-0001,P-0001 is parent of P-0002,P-0001;P-0002,parentage,A-0001,G1,,single-source,moderate,act,")
+        self.append("relationship-register.csv",
+                    RELATION.format(id="R-0001", claims="C-0001", artifacts="", groups="G1", status="single-source"),
+                    "R-0002,P-0003,parent-of,P-0002,biological,,,,G1,hypothesis,low,other candidate")
+
+        # The scan reached through C-0001 backs R-0001 without a second copy.
+        # A competing parent of the same child cannot borrow that source.
+        result = self.audit()
+        self.assertEqual(len(result["errors"]), 1)
+        self.assertIn("R-0002: independence_group G1", result["errors"][0])
+
+        self.update_row("relationship-register.csv", "R-0002", independence_groups="")
+        self.update_row("relationship-register.csv", "R-0001", claim_ids="")
+        result = self.audit()
+        self.assertEqual(len(result["errors"]), 1)
+        self.assertIn("R-0001: independence_group G1", result["errors"][0])
 
     def test_report_unknown_ids_are_errors(self):
         self.two_artifacts()
